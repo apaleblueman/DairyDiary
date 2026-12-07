@@ -1,0 +1,38 @@
+# Virtual environments & environment variables
+venv/
+.venv/
+ENV/
+env.bak/
+venv.bak/
+.env
+
+# Python bytecode & cache
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Flask runtime files
+instance/
+.webassets-cache
+*.log
+
+# Local app data, backups, and generated bills
+data/
+backups/
+bills/
+
+# Windows Explorer & OS metadata
+Thumbs.db
+Thumbs.db:encryptable
+Desktop.ini
+ehthumbs.db
+ehthumbs_vista.db
+
+# macOS & Linux/Arch desktop clutter
+.DS_Store
+.AppleDouble
+.LSOverride
+*~
