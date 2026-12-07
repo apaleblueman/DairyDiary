@@ -44,7 +44,7 @@ The app listens only on this computer. It does not need network access from othe
 1. Install Python 3.10 or later from [python.org](https://www.python.org/downloads/). During installation, enable **Add Python to PATH**.
 2. Extract or copy the DairyDiary folder to a location where you can keep its data, such as Documents.
 3. Double-click `setup_dairydiary.bat` and wait for setup to finish. The script creates `.venv`, installs the requirements, and initializes local data files.
-4. From then on, double-click `run_dairydiary.bat` to start the application. Your browser opens at <http://127.0.0.1:5000>. Keep the command window open while using the app; close it to stop DairyDiary.
+4. Setup is only needed once. For everyday use, open the DairyDiary folder and double-click **`run_dairydiary.bat`**. A command window starts the app and your browser opens at <http://127.0.0.1:5000>. Keep the command window open while using DairyDiary. When finished, return to that window and press **Ctrl+C** (or close the window) to stop the app.
 
 If Windows asks about firewall access, DairyDiary only listens on this computer's loopback address. It does not need network access from other computers.
 
