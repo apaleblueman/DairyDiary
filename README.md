@@ -50,7 +50,9 @@ If Windows asks about firewall access, DairyDiary only listens on this computer'
 
 ### If Windows says your organization blocked setup
 
-On a work- or school-managed computer, Windows Defender Application Control (Device Guard) or another organization policy may block Python or a program created inside `.venv`. The setup window now identifies the step that failed; also note the executable path/name shown in the Windows security notification. Contact the organization's IT administrator and ask them to approve the official Python installation and the DairyDiary setup for that device. Do not disable or work around the organization's security controls. If the device is personally managed, check Windows Security or the organization's device-management support for the specific block before retrying setup.
+The setup script does not upgrade pip and installs dependencies with `.venv\Scripts\python.exe -m pip install -r requirements.txt`; it does not launch `.venv\Scripts\pip.exe` directly. This avoids replacing or invoking the pip launcher executable during setup.
+
+Windows Defender Application Control (Device Guard), App Control, or Smart App Control may still block Python itself or executables created inside `.venv\Scripts`. The setup window identifies the failed step. Note the blocked executable path/name shown in the error or Windows security notification. On a managed device, ask the device administrator to approve the official Python installation and the DairyDiary virtual environment, then run `setup_dairydiary.bat` again. If `.venv\Scripts\python.exe` is blocked, pip-module invocation cannot work until that Python executable is allowed. Do not disable or work around the organization's security controls.
 
 ## Daily use
 

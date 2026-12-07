@@ -23,11 +23,8 @@ if not exist ".venv\Scripts\python.exe" (
 )
 
 echo Installing DairyDiary requirements...
-set "FAILED_STEP=upgrading pip in the virtual environment"
-".venv\Scripts\python.exe" -m pip install --upgrade pip
-if errorlevel 1 goto failed
-set "FAILED_STEP=installing the requirements"
-".venv\Scripts\pip.exe" install -r requirements.txt
+set "FAILED_STEP=installing the requirements with Python's pip module"
+".venv\Scripts\python.exe" -m pip install -r requirements.txt
 if errorlevel 1 goto failed
 
 echo Initializing local data folders...
@@ -45,6 +42,9 @@ exit /b 0
 echo.
 echo Setup did not complete while %FAILED_STEP%.
 echo Review the error above and any Windows security notification for the blocked app name or path.
-echo On a managed computer, contact your IT administrator to approve the required Python executable.
+echo If Device Guard, App Control, or Smart App Control blocked an executable in .venv\Scripts,
+echo do not disable the protection. Ask the device administrator to approve the official Python
+echo executable and this project's virtual environment, then run setup_dairydiary.bat again.
+echo If .venv\Scripts\python.exe itself was blocked, this setup cannot continue until it is approved.
 pause
 exit /b 1
