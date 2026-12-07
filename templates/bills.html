@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}Monthly Bills - DairyDiary{% endblock %}
+{% block content %}
+  <div class="page-heading">
+    <div><p class="eyebrow">MONTH-END</p><h1>Monthly bills</h1></div>
+  </div>
+  {% if upi_missing %}
+    <div class="alert warning persistent">UPI ID is not configured. Bills will still be created, but the UPI QR code and payment link are unavailable. <a href="{{ url_for('settings_page') }}">Set it up in Settings</a>.</div>
+  {% endif %}
+  <form method="get" class="card bill-picker">
+    <div class="field">
+      <label for="bill-month">Billing month</label>
+      <input id="bill-month" type="month" name="month" value="{{ month }}" required>
+    </div>
+    <div class="field">
+      <label for="bill-customer">Customer</label>
+      <select id="bill-customer" name="customer_id" required {% if not customers %}disabled{% endif %}>
+        {% for customer in customers %}
+          <option value="{{ customer.id }}" {% if customer.id == selected_customer_id %}selected{% endif %}>
+            {{ customer.name }}{% if customer.active != "true" %} (inactive){% endif %}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+    <button class="button" type="submit">View bill</button>
+  </form>
+  {% if not customers %}
+    <section class="card empty-state"><h2>No customers yet</h2><p>Add a customer or record deliveries to generate a bill.</p></section>
+  {% elif bill and bill.deliveries %}
+    <section class="invoice card">
+      <div class="invoice-heading">
+        <div><p class="eyebrow">{{ month }}</p><h2>{{ bill.customer.name }}</h2><p>{{ bill.customer.id }} · {{ bill.customer.phone or "No phone number" }}</p></div>
+        <div class="grand-total">Rs. {{ "%.2f"|format(bill.grand_total) }}</div>
+      </div>
+      <h3>Itemized summary</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Product</th><th>Unit</th><th>Total quantity</th><th>Rate</th><th>Amount</th></tr></thead>
+          <tbody>
+            {% for item in bill.summary_items %}
+              <tr><td>{{ item.product_name }}</td><td>{{ item.unit }}</td><td>{{ "%.3f"|format(item.total_qty)|replace(".000", "") }}</td><td>Rs. {{ "%.2f"|format(item.rate_applied) }}</td><td>Rs. {{ "%.2f"|format(item.line_total) }}</td></tr>
+            {% endfor %}
+          </tbody>
+          <tfoot><tr><th colspan="4">Grand total</th><th>Rs. {{ "%.2f"|format(bill.grand_total) }}</th></tr></tfoot>
+        </table>
+      </div>
+      {% if qr_data_uri %}
+        <div class="payment-panel">
+          <div><h3>Pay exact amount with UPI</h3><p>Scan using GPay, PhonePe, Paytm, or another UPI app. The bill amount is pre-filled.</p><p><strong>{{ settings.upi_payee_name or settings.dairy_name }}</strong></p><p>UPI ID: {{ settings.upi_id }}</p></div>
+          <img class="payment-qr" src="{{ qr_data_uri }}" alt="Fixed-amount UPI payment QR code">
+        </div>
+      {% endif %}
+      <h3>Daily delivery log</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Date</th><th>Item</th><th>Quantity</th><th>Rate</th><th>Total</th></tr></thead>
+          <tbody>
+            {% for item in bill.deliveries %}
+              <tr><td>{{ item.date }}</td><td>{{ item.product_name }}</td><td>{{ "%g"|format(item.quantity) }} {{ item.unit }}</td><td>Rs. {{ "%.2f"|format(item.rate_applied) }}</td><td>Rs. {{ "%.2f"|format(item.amount) }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="bill-actions">
+        {% if pdf_filename %}
+          <button class="button" id="copy-pdf" type="button" data-month="{{ month }}" data-filename="{{ pdf_filename }}">Copy PDF for WhatsApp</button>
+          {% if whatsapp_url %}
+            <a class="button whatsapp" href="{{ whatsapp_url }}" target="_blank" rel="noopener noreferrer">Open WhatsApp</a>
+          {% else %}
+            <span class="button disabled" title="Add a valid customer phone number to enable WhatsApp">Open WhatsApp (phone needed)</span>
+          {% endif %}
+          <a class="button secondary" href="{{ url_for('download_bill', month=month, filename=pdf_filename) }}" target="_blank" rel="noopener">Download / View PDF</a>
+          <button class="button secondary" type="button" onclick="window.print()">Print Page</button>
+          <button class="button secondary" id="open-folder" type="button" data-month="{{ month }}">Open Bills Folder</button>
+          <span id="action-status" class="action-status" role="status" aria-live="polite"></span>
+        {% endif %}
+      </div>
+    </section>
+  {% elif bill %}
+    <section class="card empty-state"><h2>No deliveries for {{ month }}</h2><p>This customer has no entries in the selected month.</p></section>
+  {% endif %}
+{% endblock %}
+{% block scripts %}
+<script>
+  const statusArea = document.getElementById("action-status");
+  async function sendAction(url, body) {
+    statusArea.textContent = "Working…";
+    try {
+      const response = await fetch(url, {method: "POST", body});
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "The action failed.");
+      statusArea.textContent = result.message;
+    } catch (error) {
+      statusArea.textContent = error.message;
+    }
+  }
+  document.getElementById("copy-pdf")?.addEventListener("click", event => {
+    const data = event.currentTarget.dataset;
+    const body = new URLSearchParams({month: data.month, filename: data.filename});
+    sendAction("{{ url_for('copy_pdf') }}", body);
+  });
+  document.getElementById("open-folder")?.addEventListener("click", event => {
+    sendAction(`/bills/open-folder/${encodeURIComponent(event.currentTarget.dataset.month)}`, new FormData());
+  });
+</script>
+{% endblock %}

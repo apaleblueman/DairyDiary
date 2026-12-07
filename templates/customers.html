@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Customers - DairyDiary{% endblock %}
+{% block content %}
+  <div class="page-heading"><div><p class="eyebrow">PEOPLE</p><h1>Customers</h1></div></div>
+  <section class="card">
+    <h2>Add customer</h2>
+    <form method="post" class="form-grid">
+      <div class="field"><label for="name">Name *</label><input id="name" name="name" required maxlength="120"></div>
+      <div class="field"><label for="phone">Mobile number</label><input id="phone" name="phone" inputmode="tel" placeholder="9876543210"></div>
+      <div class="field"><label for="address">Address</label><input id="address" name="address" maxlength="250"></div>
+      <div class="field"><label for="active">Status</label><select id="active" name="active"><option value="true">Active</option><option value="false">Inactive</option></select></div>
+      <div class="form-actions"><button class="button" type="submit">Add customer</button></div>
+    </form>
+  </section>
+  <section class="card">
+    <h2>Customer list</h2>
+    {% if customers %}
+      <div class="table-wrap"><table>
+        <thead><tr><th>Name</th><th>Phone</th><th>Address</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+          {% for customer in customers %}
+            <tr>
+              <td colspan="5">
+                <form method="post" class="record-form">
+                  <input type="hidden" name="id" value="{{ customer.id }}">
+                  <input type="hidden" name="active" value="{{ customer.active }}">
+                  <input name="name" aria-label="Customer name" value="{{ customer.name }}" required>
+                  <input name="phone" aria-label="Phone number" value="{{ customer.phone }}" inputmode="tel">
+                  <input name="address" aria-label="Address" value="{{ customer.address }}">
+                  <span class="status {{ customer.active }}">{{ "Active" if customer.active == "true" else "Inactive" }}</span>
+                  <button class="button small" type="submit" name="action" value="save">Save</button>
+                  <button class="button small secondary" type="submit" name="action" value="toggle">{{ "Deactivate" if customer.active == "true" else "Activate" }}</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table></div>
+    {% else %}<p class="muted">No customers have been added.</p>{% endif %}
+  </section>
+{% endblock %}

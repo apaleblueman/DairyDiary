@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}DairyDiary{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <header class="site-header">
+    <div class="brand">
+      <a href="{{ url_for('entries') }}">DairyDiary</a>
+      <span>Local dairy delivery and billing</span>
+    </div>
+    <nav aria-label="Main navigation">
+      <a href="{{ url_for('entries') }}">Daily Entries</a>
+      <a href="{{ url_for('bills') }}">Monthly Bills</a>
+      <a href="{{ url_for('customers_page') }}">Customers</a>
+      <a href="{{ url_for('products_page') }}">Products</a>
+      <a href="{{ url_for('settings_page') }}">Settings</a>
+    </nav>
+  </header>
+  <main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="alerts" aria-live="polite">
+          {% for category, message in messages %}
+            <div class="alert {{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="site-footer">DairyDiary stores its data locally on this computer.</footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Settings - DairyDiary{% endblock %}
+{% block content %}
+  <div class="page-heading"><div><p class="eyebrow">YOUR DAIRY</p><h1>Settings</h1></div></div>
+  <section class="card settings-card">
+    <p>These details appear on monthly bills and UPI payment QR codes. Your information stays on this computer.</p>
+    <form method="post" class="form-grid">
+      <div class="field"><label for="dairy_name">Dairy name *</label><input id="dairy_name" name="dairy_name" value="{{ settings.dairy_name }}" required maxlength="120"></div>
+      <div class="field"><label for="owner_phone">Owner mobile number</label><input id="owner_phone" name="owner_phone" value="{{ settings.owner_phone }}" inputmode="tel"></div>
+      <div class="field"><label for="upi_id">UPI ID (VPA)</label><input id="upi_id" name="upi_id" value="{{ settings.upi_id }}" placeholder="name@bank"></div>
+      <div class="field"><label for="upi_payee_name">UPI payee name</label><input id="upi_payee_name" name="upi_payee_name" value="{{ settings.upi_payee_name }}" placeholder="Defaults to dairy name"></div>
+      <div class="form-actions"><button class="button" type="submit">Save settings</button></div>
+    </form>
+  </section>
+{% endblock %}

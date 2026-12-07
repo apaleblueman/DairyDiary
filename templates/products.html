@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Products - DairyDiary{% endblock %}
+{% block content %}
+  <div class="page-heading"><div><p class="eyebrow">DAIRY CATALOG</p><h1>Products</h1></div></div>
+  <section class="card">
+    <h2>Add product</h2>
+    <form method="post" class="form-grid">
+      <div class="field"><label for="name">Product name *</label><input id="name" name="name" required maxlength="100"></div>
+      <div class="field"><label for="unit">Unit *</label><input id="unit" name="unit" placeholder="L, kg, pkt" required maxlength="20"></div>
+      <div class="field"><label for="default_rate">Default rate (Rs.) *</label><input id="default_rate" name="default_rate" type="number" min="0" step="0.01" required></div>
+      <div class="field"><label for="active">Status</label><select id="active" name="active"><option value="true">Active</option><option value="false">Inactive</option></select></div>
+      <div class="form-actions"><button class="button" type="submit">Add product</button></div>
+    </form>
+  </section>
+  <section class="card">
+    <h2>Product list</h2>
+    {% if products %}
+      <div class="table-wrap"><table>
+        <thead><tr><th>Product</th><th>Unit</th><th>Default rate</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+          {% for product in products %}
+            <tr><td colspan="5">
+              <form method="post" class="record-form">
+                <input type="hidden" name="id" value="{{ product.id }}">
+                <input type="hidden" name="active" value="{{ product.active }}">
+                <input name="name" aria-label="Product name" value="{{ product.name }}" required>
+                <input name="unit" aria-label="Product unit" value="{{ product.unit }}" required>
+                <input name="default_rate" aria-label="Default rate" type="number" min="0" step="0.01" value="{{ product.default_rate }}" required>
+                <span class="status {{ product.active }}">{{ "Active" if product.active == "true" else "Inactive" }}</span>
+                <button class="button small" type="submit" name="action" value="save">Save</button>
+                <button class="button small secondary" type="submit" name="action" value="toggle">{{ "Deactivate" if product.active == "true" else "Activate" }}</button>
+              </form>
+            </td></tr>
+          {% endfor %}
+        </tbody>
+      </table></div>
+    {% else %}<p class="muted">No products have been added.</p>{% endif %}
+  </section>
+{% endblock %}

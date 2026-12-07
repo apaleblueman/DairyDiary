@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Daily Entries - DairyDiary{% endblock %}
+{% block content %}
+  <div class="page-heading">
+    <div><p class="eyebrow">DELIVERY REGISTER</p><h1>Daily entries</h1></div>
+    <form method="get" class="inline-form">
+      <label for="entry-date">Delivery date</label>
+      <input id="entry-date" name="date" type="date" value="{{ selected_date }}" required>
+      <button class="button secondary" type="submit">Show date</button>
+    </form>
+  </div>
+  {% if not customers or not products %}
+    <section class="card empty-state">
+      <h2>Set up your list first</h2>
+      <p>Add active customers and products before recording deliveries.</p>
+      <a class="button" href="{{ url_for('customers_page') }}">Manage customers</a>
+      <a class="button secondary" href="{{ url_for('products_page') }}">Manage products</a>
+    </section>
+  {% else %}
+    <form method="post" class="card">
+      <input type="hidden" name="date" value="{{ selected_date }}">
+      <div class="table-wrap">
+        <table class="entry-grid">
+          <thead>
+            <tr>
+              <th class="customer-heading">Customer</th>
+              {% for product in products %}
+                <th>
+                  {{ product.name }} <span class="muted">({{ product.unit }})</span>
+                  <small>Rs. {{ "%.2f"|format(product.default_rate|float) }}</small>
+                </th>
+              {% endfor %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for customer in customers %}
+              <tr>
+                <th scope="row">{{ customer.name }}</th>
+                {% for product in products %}
+                  {% set entry = current_entries.get((customer.id, product.id)) %}
+                  <td>
+                    <label class="sr-only" for="qty-{{ customer.id }}-{{ product.id }}">
+                      {{ customer.name }} {{ product.name }} quantity
+                    </label>
+                    <input id="qty-{{ customer.id }}-{{ product.id }}"
+                           name="quantity|{{ customer.id }}|{{ product.id }}"
+                           type="number" min="0" step="any" placeholder="0"
+                           value="{{ entry.quantity if entry else '' }}">
+                    <label class="sr-only" for="rate-{{ customer.id }}-{{ product.id }}">
+                      {{ customer.name }} {{ product.name }} rate
+                    </label>
+                    <input class="rate-input" id="rate-{{ customer.id }}-{{ product.id }}"
+                           name="rate|{{ customer.id }}|{{ product.id }}"
+                           type="number" min="0" step="0.01"
+                           value="{{ entry.rate_applied if entry else product.default_rate }}">
+                  </td>
+                {% endfor %}
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <p class="hint">Enter quantity in the first field; adjust the saved rate in the smaller field below it. Leave quantity blank for no delivery.</p>
+      <div class="form-actions"><button class="button" type="submit">Save daily entries</button></div>
+    </form>
+  {% endif %}
+{% endblock %}
