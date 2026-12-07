@@ -48,6 +48,10 @@ The app listens only on this computer. It does not need network access from othe
 
 If Windows asks about firewall access, DairyDiary only listens on this computer's loopback address. It does not need network access from other computers.
 
+### If Windows says your organization blocked setup
+
+On a work- or school-managed computer, Windows Defender Application Control (Device Guard) or another organization policy may block Python or a program created inside `.venv`. The setup window now identifies the step that failed; also note the executable path/name shown in the Windows security notification. Contact the organization's IT administrator and ask them to approve the official Python installation and the DairyDiary setup for that device. Do not disable or work around the organization's security controls. If the device is personally managed, check Windows Security or the organization's device-management support for the specific block before retrying setup.
+
 ## Daily use
 
 1. Open **Settings** and enter the dairy name, owner phone, UPI ID (VPA), and optional UPI payee name.
