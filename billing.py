@@ -145,7 +145,7 @@ def build_whatsapp_url(customer, month, dairy_name, summary_items, grand_total):
         return None
     lines = [
         f"Hello {customer.get('name', '')},",
-        f"Here is your DairyDiary bill for {month} from {dairy_name or 'DairyDiary'}:",
+        f"Here is your Dairy bill for {month} from {dairy_name or 'DairyDiary'}:",
     ]
     for item in summary_items:
         lines.append(
